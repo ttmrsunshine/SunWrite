@@ -933,8 +933,8 @@ html.big .sheet-card{zoom:1.1}
       <div class="txtbar">
         <button type="button" class="btn ghost small" id="txtPaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Einfügen</button>
         <button type="button" class="btn ghost small" id="txtClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>Leeren</button>
+        <button type="button" class="btn ghost small" id="aiBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>KI-Blatt</button>
       </div>
-      <button type="button" class="btn soft small" id="aiBtn" style="width:100%;margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>KI-Blatt (ChatGPT, Claude …)</button>
     </div>
 
     <div class="blk">
@@ -949,15 +949,10 @@ html.big .sheet-card{zoom:1.1}
     </div>
 
     <div class="blk">
-      <label class="lbl" for="profSelW">Handschrift</label>
+      <span class="lw"><label class="lbl" for="profSelW">Handschrift</label><button type="button" class="qh" data-h="hands" aria-label="Was bedeutet das?">?</button></span>
       <select id="profSelW"></select>
     </div>
 
-    <div class="blk">
-      <span class="lw"><span class="lbl">Fertige Handschriften</span><button type="button" class="qh" data-h="hands" aria-label="Was bedeutet das?">?</button></span>
-      <p class="pcustom" style="margin:2px 2px 10px">Keine Lust, deine eigene aufzunehmen? Tipp eine an – von schön bis grottenhässlich.</p>
-      <div class="presets hands" id="hands"></div>
-    </div>
 
     <div class="blk">
       <div class="row"><span class="lw"><label class="lbl" for="s_size">Schriftgröße</label><button type="button" class="qh" data-h="size" aria-label="Was bedeutet das?">?</button></span><span class="val" id="v_size"></span></div>
@@ -994,17 +989,9 @@ html.big .sheet-card{zoom:1.1}
       <input type="range" id="s_loose" min="0" max="100" step="5">
       <div class="btnq"><button type="button" class="btn ghost small" id="reroll">Neu mischen</button><button type="button" class="qh" data-h="reroll" aria-label="Was bedeutet das?">?</button></div>
       <label class="sw" style="margin-top:6px"><span>Buchstaben gleichmäßig machen<button type="button" class="qh" data-h="norm" aria-label="Was bedeutet das?">?</button></span><input type="checkbox" id="s_norm"></label>
-    </div>
-
-    <div class="blk">
-      <div class="row"><span class="lw"><label class="lbl" for="s_natural">Jedes Blatt anders</label><button type="button" class="qh" data-h="natural" aria-label="Was bedeutet das?">?</button></span><span class="val" id="v_natural"></span></div>
+      <div class="row" style="margin-top:18px"><span class="lw"><label class="lbl" for="s_natural">Jedes Blatt anders</label><button type="button" class="qh" data-h="natural" aria-label="Was bedeutet das?">?</button></span><span class="val" id="v_natural"></span></div>
       <input type="range" id="s_natural" min="0" max="100" step="5">
-      <span class="lw" style="margin-top:18px"><label class="lbl" for="s_fixes">Verschreiber durchstreichen</label><button type="button" class="qh" data-h="fixes" aria-label="Was bedeutet das?">?</button></span>
-      <select id="s_fixes">
-        <option value="off">Aus</option>
-        <option value="rare">Selten</option>
-        <option value="some">Ab und zu</option>
-      </select>
+      <label class="sw" style="margin-top:6px"><span>Verschreiber durchstreichen<button type="button" class="qh" data-h="fixes" aria-label="Was bedeutet das?">?</button></span><input type="checkbox" id="s_fixes"></label>
     </div>
 
     <div class="blk two">
@@ -2617,8 +2604,8 @@ const HELP = {
   strokeW: { t: 'Stiftdicke', d: 'Wie dick dein Stift schreibt – von dünnem Fineliner bis dickem Filzstift.', a: { strokeW: 50 }, b: { strokeW: 250 }, la: 'dünn · 50 %', lb: 'dick · 250 %' },
   slant: { t: 'Schräge Schrift', d: 'Kippt alle Buchstaben nach rechts – so wie wenn man schnell schreibt. Minus kippt nach links.', a: { slant: 0 }, b: { slant: 20 }, la: 'gerade · 0°', lb: 'schräg · 20°' },
   natural: { t: 'Jedes Blatt anders', d: 'Echte Blätter sehen nie gleich aus: Mal fängt man eine Zeile tiefer an, der linke Rand wandert beim Schreiben langsam nach rechts, Zeilen enden mal früher, mal ragen sie in den Rand, und gegen Ende wird die Schrift etwas größer oder unordentlicher. Jedes neue Dokument (und „Neu mischen“) bekommt so seinen eigenen Charakter. 0 % = immer gleich.', a: { natural: 0 }, b: { natural: 100 }, la: 'gleich · 0 %', lb: 'natürlich · 100 %', full: true, seed: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke. Wir sehen uns morgen in der Schule.' },
-  fixes: { t: 'Verschreiber durchstreichen', d: 'Ab und zu verschreibt sich jeder: SunWrite fängt dann ein Wort falsch an, streicht es durch (ein Strich, zwei Striche oder gekritzelt) und schreibt es richtig weiter. „Selten“ heißt etwa einmal pro Seite.', a: { fixes: 'off' }, b: { fixes: 'demo' }, la: 'aus', lb: 'an', full: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke schön.' },
-  hands: { t: 'Fertige Handschriften', d: 'Neun fertige Handschriften – von Schönschrift bis grottenhässlich. Du musst nichts aufnehmen. Alle Einstellungen (Unordentlichkeit, Schräge, Größe, Farbe …) wirken auch hier. Zurück zu deiner eigenen: „Meine eigene Handschrift“ antippen.' },
+  fixes: { t: 'Verschreiber durchstreichen', d: 'Ab und zu verschreibt sich jeder: SunWrite fängt dann ein Wort falsch an, streicht es durch (ein Strich, zwei Striche oder gekritzelt) und schreibt es richtig weiter. Etwa ein- bis zweimal pro Seite.', a: { fixes: 'off' }, b: { fixes: 'demo' }, la: 'aus', lb: 'an', full: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke schön.' },
+  hands: { t: 'Fertige Handschriften', d: 'Neun fertige Handschriften – von Schönschrift bis grottenhässlich. Du musst nichts aufnehmen. Alle Einstellungen (Unordentlichkeit, Schräge, Größe, Farbe …) wirken auch hier. Du findest sie im Menü „Handschrift“ unter „Fertige Handschriften“ – zurück zu deiner eigenen wählst du dort dein Profil.' },
   presets: { t: 'Schreibstil', d: 'Wähle, wie ordentlich deine Schrift aussehen soll. Die Vorlage stellt Unordentlichkeit, Linie, Schräge und Abstände für dich ein – danach kannst du unten alles noch anpassen.' },
   marginW: { t: 'Seitenrand', d: 'Wie viel Platz links und rechts auf der Seite frei bleibt.', a: { marginW: 'narrow' }, b: { marginW: 'wide' }, la: 'schmal', lb: 'breit', full: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke.' },
   indent: { t: 'Absätze einrücken', d: 'Die erste Zeile jedes Absatzes beginnt etwas weiter rechts – wie in einem Aufsatz.', a: { indent: false }, b: { indent: true }, la: 'aus', lb: 'an', full: true, txt: 'Hallo liebe Welt\nwie geht es dir' },
@@ -4640,7 +4627,8 @@ function syncUI() {
   $('#text').value = S.text;
   $('#count').textContent = S.text.length + ' / ' + MAX_TEXT;
   for (const k of Object.keys(RANGES)) { $('#s_' + k).value = st[k]; $('#v_' + k).textContent = RANGES[k](st[k]); rangeFill($('#s_' + k)); }
-  for (const k of ['wordSp', 'ruling', 'format', 'marginW', 'fixes']) $('#s_' + k).value = st[k];
+  for (const k of ['wordSp', 'ruling', 'format', 'marginW']) $('#s_' + k).value = st[k];
+  $('#s_fixes').checked = st.fixes !== 'off';
   $('#s_indent').checked = !!st.indent;
   for (const k of ['ink', 'paper']) {
     $('#s_' + k).value = st[k];
@@ -4705,7 +4693,8 @@ function bindUI() {
   $('#s_indent').addEventListener('change', e => { S.settings.indent = e.target.checked; markDirty(); schedulePreview(); });
   $('#langBtn').onclick = () => { haptic(); openLang(); };
   $$('.preset').forEach(b => b.onclick = () => applyPreset(b.dataset.p));
-  for (const k of ['wordSp', 'ruling', 'format', 'marginW', 'fixes']) {
+  $('#s_fixes').addEventListener('change', e => { S.settings.fixes = e.target.checked ? 'rare' : 'off'; markDirty(); schedulePreview(); });
+  for (const k of ['wordSp', 'ruling', 'format', 'marginW']) {
     $('#s_' + k).addEventListener('change', e => { S.settings[k] = e.target.value; markDirty(); schedulePreview(); });
   }
   for (const k of ['ink', 'paper']) {

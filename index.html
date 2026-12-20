@@ -785,6 +785,12 @@ html[data-look="klassik"] .themep{animation:swDuo .5s cubic-bezier(.22,.9,.24,1)
 .preset{-webkit-appearance:none;appearance:none;border:0;padding:7px 7px 9px;border-radius:18px;cursor:pointer;font-family:inherit;color:var(--fg,#fff);background:var(--card);display:flex;flex-direction:column;gap:7px;align-items:stretch;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
 .preset canvas{display:block;width:100%;height:auto;aspect-ratio:2.6/1;border-radius:11px;background:#fff}
 .preset span{font-size:13px;font-weight:600;text-align:center;opacity:.85}
+.hands{grid-template-columns:1fr 1fr 1fr}
+.hands .own{grid-column:1/-1;flex-direction:row;justify-content:center;align-items:center;min-height:46px}
+.hands .own span{font-size:15px}
+.hands canvas{aspect-ratio:2.4/1}
+.sheet textarea.aiprompt{width:100%;min-height:170px;font:13px/1.45 ui-monospace,Menlo,monospace!important;border-radius:14px;padding:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.1);color:inherit;resize:vertical}
+.aiex{font:12.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;border-radius:14px;padding:10px 12px;background:rgba(127,127,127,.1);margin:6px 0 4px}
 .preset:active{transform:scale(.95)}
 .preset.on{box-shadow:0 0 0 2.5px var(--blue),0 10px 24px -10px var(--blue)}
 .preset.on span{opacity:1}
@@ -928,6 +934,7 @@ html.big .sheet-card{zoom:1.1}
         <button type="button" class="btn ghost small" id="txtPaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Einfügen</button>
         <button type="button" class="btn ghost small" id="txtClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>Leeren</button>
       </div>
+      <button type="button" class="btn soft small" id="aiBtn" style="width:100%;margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>KI-Blatt (ChatGPT, Claude …)</button>
     </div>
 
     <div class="blk">
@@ -944,6 +951,12 @@ html.big .sheet-card{zoom:1.1}
     <div class="blk">
       <label class="lbl" for="profSelW">Handschrift</label>
       <select id="profSelW"></select>
+    </div>
+
+    <div class="blk">
+      <span class="lw"><span class="lbl">Fertige Handschriften</span><button type="button" class="qh" data-h="hands" aria-label="Was bedeutet das?">?</button></span>
+      <p class="pcustom" style="margin:2px 2px 10px">Keine Lust, deine eigene aufzunehmen? Tipp eine an – von schön bis grottenhässlich.</p>
+      <div class="presets hands" id="hands"></div>
     </div>
 
     <div class="blk">
@@ -981,6 +994,17 @@ html.big .sheet-card{zoom:1.1}
       <input type="range" id="s_loose" min="0" max="100" step="5">
       <div class="btnq"><button type="button" class="btn ghost small" id="reroll">Neu mischen</button><button type="button" class="qh" data-h="reroll" aria-label="Was bedeutet das?">?</button></div>
       <label class="sw" style="margin-top:6px"><span>Buchstaben gleichmäßig machen<button type="button" class="qh" data-h="norm" aria-label="Was bedeutet das?">?</button></span><input type="checkbox" id="s_norm"></label>
+    </div>
+
+    <div class="blk">
+      <div class="row"><span class="lw"><label class="lbl" for="s_natural">Jedes Blatt anders</label><button type="button" class="qh" data-h="natural" aria-label="Was bedeutet das?">?</button></span><span class="val" id="v_natural"></span></div>
+      <input type="range" id="s_natural" min="0" max="100" step="5">
+      <span class="lw" style="margin-top:18px"><label class="lbl" for="s_fixes">Verschreiber durchstreichen</label><button type="button" class="qh" data-h="fixes" aria-label="Was bedeutet das?">?</button></span>
+      <select id="s_fixes">
+        <option value="off">Aus</option>
+        <option value="rare">Selten</option>
+        <option value="some">Ab und zu</option>
+      </select>
     </div>
 
     <div class="blk two">
@@ -1207,7 +1231,7 @@ const ALIAS = { '’': "'", '‘': "'", '´': "'", '`': "'", '“': '"', '”': 
 const DEFAULTS = {
   size: 100, lineH: 100, letterSp: 100, strokeW: 100, mess: 30,
   ink: '#000000', paper: '#ffffff', ruling: 'lined', format: 'gn', gnMig: 0, wordSp: 'normal',
-  seed: 1, variationMig: 0, norm: true, loose: 55, lang: 'auto', tourDone: 0, marginW: 'normal', indent: false, calm: '0', big: '0', slant: 0, margin: false, backupAt: 0, theme: 'sonne', tAcc: '#ffc21a', tBg: '#211a05', themeMig: 0, lookMig: 0, look: 'klassik', shape: 'mid', pattern: 'none', showRef: true, auto: true, penOnly: false, cvScale: 100
+  seed: 1, variationMig: 0, norm: true, loose: 55, lang: 'auto', tourDone: 0, marginW: 'normal', indent: false, calm: '0', big: '0', slant: 0, margin: false, backupAt: 0, theme: 'sonne', tAcc: '#ffc21a', tBg: '#211a05', themeMig: 0, lookMig: 0, look: 'klassik', shape: 'mid', pattern: 'none', showRef: true, auto: true, penOnly: false, cvScale: 100, hand: '', natural: 60, fixes: 'off'
 };
 
 /* ============================================================
@@ -1841,18 +1865,99 @@ function normText(t) {
   return String(t).replace(/\r\n?/g, '\n').replace(/…/g, '...');
 }
 
-// Text aus ChatGPT & Co.: **fett**, ### Überschriften, * Aufzählungen und --- Trennlinien sauber umwandeln
-function cleanMarkdown(t) {
-  return String(t).split('\n').map(l => {
-    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) return '';
-    l = l.replace(/^\s{0,3}#{1,6}\s+/, '');
+/* ---- Zusatz-Zeichen (Mathe/Symbole): werden aus der Vorlage genommen, wenn deine Handschrift sie nicht hat ---- */
+const SYM_HAND = {
+  '<': { w: 44, s: ['M40,30 L6,56 L40,82'] },
+  '>': { w: 44, s: ['M4,30 L38,56 L4,82'] },
+  '[': { w: 22, s: ['M18,-4 L6,-4 L6,108 L18,108'] },
+  ']': { w: 22, s: ['M4,-4 L16,-4 L16,108 L4,108'] },
+  '{': { w: 24, s: ['M20,-4 S 10,0 11,20 10,44 4,52 10,60 11,86 10,104 20,108'] },
+  '}': { w: 24, s: ['M4,-4 S 14,0 13,20 14,44 20,52 14,60 13,86 14,104 4,108'] },
+  '|': { w: 12, s: ['M6,-4 L6,110'] },
+  '°': { w: 22, s: ['M11,2 E11,11,7,8,-90,-450'] },
+  '·': { w: 14, s: ['M7,58 L7.4,58'] },
+  '×': { w: 40, s: ['M8,40 L32,74', 'M32,40 L8,74'] },
+  '÷': { w: 44, s: ['M4,57 L40,57', 'M22,40 L22.4,40', 'M22,74 L22.4,74'] },
+  '±': { w: 44, s: ['M4,48 L40,48', 'M22,30 L22,66', 'M4,84 L40,84'] },
+  '≈': { w: 46, s: ['M4,48 S 14,40 24,48 34,56 42,46', 'M4,68 S 14,60 24,68 34,76 42,66'] },
+  '≠': { w: 44, s: ['M4,46 L40,46', 'M4,68 L40,68', 'M32,30 L12,84'] },
+  '≤': { w: 44, s: ['M40,26 L6,48 L40,70', 'M6,86 L40,86'] },
+  '≥': { w: 44, s: ['M4,26 L38,48 L4,70', 'M4,86 L38,86'] },
+  'π': { w: 52, s: ['M4,48 S 20,42 48,44', 'M17,46 L14,100', 'M36,45 S 36,80 43,100'] },
+  '→': { w: 56, s: ['M4,57 L52,57', 'M38,45 L52,57 L38,69'] },
+  '⇒': { w: 58, s: ['M4,49 L46,49', 'M4,65 L46,65', 'M36,38 L54,57 L36,76'] },
+  '~': { w: 46, s: ['M4,60 S 14,50 24,58 34,66 42,56'] },
+  '^': { w: 30, s: ['M4,30 L15,8 L26,30'] },
+  '_': { w: 50, s: ['M2,104 L48,104'] },
+  '$': { w: 44, s: ['M38,22 S 30,10 18,14 8,28 20,48 34,58 36,80 22,92 6,82', 'M22,0 L22,104'] },
+  '∞': { w: 62, s: ['M31,66 S 22,50 10,56 10,74 22,74 31,66 40,58 52,56 54,70 44,78 36,74 31,66'] },
+  '§': { w: 40, s: ['M32,8 S 22,0 12,6 12,20 30,34 32,50 20,58', 'M10,48 S 8,40 20,38', 'M20,58 S 34,66 28,86 14,94 6,86'] }
+};
+const symCache = {};
+function symGlyph(ch) {
+  if (symCache[ch] !== undefined) return symCache[ch];
+  const g = SYM_HAND[ch];
+  if (!g) return (symCache[ch] = null);
+  const strokes = g.s.map(d => handStroke(d).map(p => [Math.round((180 + (p[0] - g.w / 2) * HAND_K) * 10) / 10, Math.round((G.B - G.CAP + p[1] * HAND_K) * 10) / 10, 0.5]));
+  return (symCache[ch] = { strokes });
+}
+
+/* ---- KI-Blatt / Markup: Überschriften, Tabellen, Brüche, Wurzeln, Hoch-/Tiefzahlen, Unterstreichen ---- */
+const MK = { UL: '\ue001', ULE: '\ue002', DU: '\ue003', DUE: '\ue004', ST: '\ue005', STE: '\ue006', SUP: '\ue007', SUPE: '\ue008', SUB: '\ue009', SUBE: '\ue00a', FR: '\ue010', FRD: '\ue011', FRE: '\ue012', SQ: '\ue013', SQE: '\ue014', HEAD: '\ue020' };
+const LATEX_SYM = { cdot: '·', times: '×', div: ':', pm: '±', mp: '±', approx: '≈', neq: '≠', ne: '≠', leq: '≤', le: '≤', leqslant: '≤', geq: '≥', ge: '≥', geqslant: '≥', pi: 'π', infty: '∞', degree: '°', circ: '°',
+  rightarrow: '→', to: '→', longrightarrow: '→', Rightarrow: '⇒', implies: '⇒', Longrightarrow: '⇒', ldots: '...', dots: '...', cdots: '...', quad: '  ', qquad: '   ', percent: '%', lt: '<', gt: '>', sim: '~', mid: '|', vert: '|', lvert: '|', rvert: '|', S: '§' };
+const SUP_U = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-', 'ⁿ': 'n' };
+const SUB_U = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+function swInline(s) {
+  let latex = /\\[a-zA-Z]/.test(s);
+  s = s.replace(/\$\$|\\\(|\\\)|\\\[|\\\]/g, '');
+  s = s.replace(/\\(?:text|mathrm|mathbf|textbf|mathit|operatorname|textit|boxed|mathsf)\s*\{([^{}]*)\}/g, '$1');
+  for (let k = 0; k < 3; k++) {
+    s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) => MK.FR + a + MK.FRD + b + MK.FRE);
+    s = s.replace(/\\sqrt\s*(?:\[[^\]]*\])?\s*\{([^{}]*)\}/g, (m, a) => MK.SQ + a + MK.SQE);
+  }
+  s = s.replace(/\\sqrt\s*([0-9a-zA-Z]+)/g, (m, a) => MK.SQ + a + MK.SQE);
+  s = s.replace(/√\s*\(([^()]*)\)/g, (m, a) => MK.SQ + a + MK.SQE).replace(/√\s*([0-9a-zA-Z.,]+)/g, (m, a) => MK.SQ + a + MK.SQE);
+  s = s.replace(/½/g, MK.FR + '1' + MK.FRD + '2' + MK.FRE).replace(/¼/g, MK.FR + '1' + MK.FRD + '4' + MK.FRE).replace(/¾/g, MK.FR + '3' + MK.FRD + '4' + MK.FRE);
+  // Bruch-Kurzform: [[3/4]]
+  s = s.replace(/\[\[\s*([^\[\]\/]+?)\s*\/\s*([^\[\]]+?)\s*\]\]/g, (m, a, b) => MK.FR + a + MK.FRD + b + MK.FRE);
+  s = s.replace(/\^\s*\\circ|\^\s*\{\s*\\circ\s*\}|\^°/g, '°');
+  s = s.replace(/\\left|\\right/g, '').replace(/\\[,;: !]/g, ' ').replace(/\\%/g, '%');
+  s = s.replace(/\\([a-zA-Z]+)/g, (m, n) => LATEX_SYM[n] != null ? LATEX_SYM[n] : n);
+  // Unterstrichen (__x__) zuerst, damit _ für Tiefzahlen frei bleibt
+  s = s.replace(/__(?=\S)([^_\n]+?)__/g, MK.UL + '$1' + MK.ULE);
+  s = s.replace(/==(?=\S)(.+?)(?<=\S)==/g, MK.DU + '$1' + MK.DUE);
+  s = s.replace(/~~(?=\S)(.+?)(?<=\S)~~/g, MK.ST + '$1' + MK.STE);
+  s = s.replace(/\*\*(?=\S)([^*\n]+?)\*\*/g, '$1');
+  s = s.replace(/\^\{([^{}]*)\}/g, MK.SUP + '$1' + MK.SUPE).replace(/\^(-?[0-9]+(?:[.,][0-9]+)?|[a-zA-Z])/g, MK.SUP + '$1' + MK.SUPE);
+  s = s.replace(/([0-9A-Za-z)\]])_\{([^{}]*)\}/g, '$1' + MK.SUB + '$2' + MK.SUBE).replace(/([A-Za-z)])_([0-9]+|[A-Za-z](?![A-Za-z]))/g, '$1' + MK.SUB + '$2' + MK.SUBE);
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]+/g, m => MK.SUP + Array.from(m).map(c => SUP_U[c]).join('') + MK.SUPE);
+  s = s.replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, m => MK.SUB + Array.from(m).map(c => SUB_U[c]).join('') + MK.SUBE);
+  if (latex) s = s.replace(/[{}]/g, '');
+  return s;
+}
+const isTableRow = l => /^\s*\|.*\|/.test(l);
+function swLines(text) {
+  const out = [];
+  for (let l of String(text).split('\n')) {
+    if (/^\s*```/.test(l) || /^\s*SUNWRITE\s*:?\s*$/i.test(l)) continue;
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push(''); continue; }
+    if (/^\s*\$\$\s*$/.test(l)) continue;
+    let head = false;
+    const hm = /^\s{0,3}#{1,6}\s+/.exec(l);
+    if (hm) { l = l.slice(hm[0].length); head = true; }
     l = l.replace(/^([ \t]*)[*+•◦▪‣·●][ \t]+/, '$1- ');
-    l = l.replace(/\*\*(?=\S)([^*\n]+?)\*\*/g, '$1').replace(/__(?=\S)([^_\n]+?)__/g, '$1');
-    return l;
-  }).join('\n');
+    l = swInline(l);
+    out.push(head ? MK.HEAD + l.trim() : l);
+  }
+  return out;
 }
 
 function computeLayout(profile, text, st) {
+  if (profile && profile.boost) {
+    const bo = profile.boost;
+    st = Object.assign({}, st, { mess: clamp((st.mess || 0) + (bo.mess || 0), 0, 100), loose: clamp((st.loose == null ? 45 : st.loose) + (bo.loose || 0), 0, 100) });
+  }
   const dims = PAGES[st.format] || PAGES.gn;
   const pw = dims.w, ph = dims.h;
   const sc0 = K100 * st.size / 100;
@@ -1866,28 +1971,44 @@ function computeLayout(profile, text, st) {
   const rowsPerPage = Math.max(1, Math.floor((ph - MARGIN.b - y0) / pitch) + 1);
   const maxX = pw - MR;
   const availW = maxX - x0;
-  const mess = st.mess / 100;
+  const mess0 = st.mess / 100;
   const loose = Math.max(0, Math.min(100, st.loose == null ? 45 : st.loose)) / 100;
   const slantK = Math.tan(Math.max(-30, Math.min(35, st.slant || 0)) * Math.PI / 180);
   const ps = sc0 / K100;
+  const capPx = G.CAP * sc0;
+  // „Jedes Blatt anders“: wie stark sich Dokumente voneinander unterscheiden (Rand, Startzeile, Zeilenende, Ermüdung …)
+  const nat = clamp((st.natural == null ? 60 : st.natural) / 100, 0, 1);
 
   // Ein Dokument bekommt einen eigenen, zusammenhängenden Schreib-Rhythmus.
   // Die Werte sind aus dem Dokument-Seed abgeleitet: Vorschau, PNG und PDF bleiben identisch,
   // ein neues Dokument bekommt dagegen eine andere natürliche Grundhaltung.
   const docR = rng(seedMix(st.seed, 0x0d0c0a3e));
+  const dk = 1 + nat * 0.9;
   const docStyle = {
-    // Der Dokumentcharakter ist deutlich erkennbar, bleibt aber innerhalb einer Seite stabil.
-    size: 0.94 + docR() * 0.12,
-    width: 0.93 + docR() * 0.14,
-    height: 0.94 + docR() * 0.12,
-    shear: (docR() - 0.5) * 0.13,
-    rotation: (docR() - 0.5) * 0.052,
-    spacing: 0.90 + docR() * 0.20,
+    size: 1 + (docR() - 0.5) * 0.12 * dk,
+    width: 1 + (docR() - 0.5) * 0.14 * dk,
+    height: 1 + (docR() - 0.5) * 0.12 * dk,
+    shear: (docR() - 0.5) * 0.13 * dk,
+    rotation: (docR() - 0.5) * 0.052 * dk,
+    spacing: 1 + (docR() - 0.5) * 0.20 * dk,
     baseline: (docR() - 0.5) * 4.2 * ps,
     texture: 0.78 + docR() * 0.46,
-    lineDrift: 0.72 + docR() * 0.56,
+    lineDrift: 0.72 + docR() * 0.56 * dk,
     lineLift: 0.78 + docR() * 0.44,
-    paragraphNudge: (docR() - 0.5) * 6.0
+    paragraphNudge: (docR() - 0.5) * 6.0 * dk
+  };
+  const natR = rng(seedMix(st.seed, 0x5eed1e55));
+  const NAT = {
+    startRow: natR() < 0.3 * nat ? 1 : 0,            // manche lassen oben eine Zeile frei
+    left: (natR() * 18 - 3) * nat,                   // eigener Abstand zum Rand
+    creep: (natR() * 0.75 - 0.15) * nat,             // Rand wandert beim Schreiben langsam (meist nach rechts)
+    waveA: natR() * 5 * nat, waveF: 0.15 + natR() * 0.35, waveP: natR() * 6.283,
+    early: natR() * 24 * nat, earlyVar: (6 + natR() * 34) * nat, over: natR() * 12 * nat,   // Zeilenende: früh umbrechen oder in den Rand schreiben
+    sizeTrend: (natR() - 0.4) * 0.12 * nat,          // Schrift wird zum Ende größer oder kleiner
+    slantTrend: (natR() - 0.5) * 0.10 * nat,         // Schräge ändert sich über das Blatt
+    tire: natR() * 0.9 * nat,                        // wird zum Ende unordentlicher
+    pressure: (natR() - 0.5) * 0.18 * nat,           // Stiftdruck des Tages
+    pitchJ: (0.02 + natR() * 0.05) * nat
   };
   const wordStyleCache = new Map();
   function wordStyle(wordSeed) {
@@ -1910,50 +2031,61 @@ function computeLayout(profile, text, st) {
   const placed = [];
   let maxRow = 0;
   let idx = 0, row = 0, x = x0, first = true;
+  let Ntot = 1, paraMood = { size: 1, shear: 0 }, decoG = 0;
+  const messAt = q => Math.min(1.25, mess0 * (1 + NAT.tire * q) + NAT.tire * 0.05 * q);
 
-  function makeItem(ch, i, wordSeed) {
+  function makeItem(ch, i, wordSeed, mod) {
     const r = rng(seedMix(st.seed, i));
     const rp = r();
     const j = () => (r() - 0.5) * 2;
     const ws = wordStyle(wordSeed);
+    const prog = Math.min(1, (mod && mod.pi != null ? mod.pi : i) / Ntot), mess = messAt(prog);
+    const sm = (mod && mod.scale || 1) * (1 + NAT.sizeTrend * prog) * paraMood.size;
     const cands = candidates(ch);
     let key = cands.find(c => glyphs[c] && glyphs[c].variants && glyphs[c].variants.length);
-    let comp = false;
+    let comp = false, sym = null;
     if (!key && ACCENTED[ch]) {
       const bch = ACCENTED[ch][0];
       if (glyphs[bch] && glyphs[bch].variants && glyphs[bch].variants.length) { key = bch; comp = true; }
-      else { missing.add(bch); return { blank: true, w: 40 * sc0, gap: gapU * sc0 }; }
+      else { missing.add(bch); return { blank: true, ch, w: 40 * sc0 * sm, gap: gapU * sc0 }; }
     }
     if (!key) {
-      const can = cands.find(c => TRAINABLE.has(c));
-      if (can) missing.add(can); else untrainable.add(ch);
-      return { blank: true, w: 40 * sc0, gap: gapU * sc0 };
+      sym = cands.map(c => TRAINABLE.has(c) ? null : symGlyph(c)).find(Boolean);
+      if (!sym) {
+        const can = cands.find(c => TRAINABLE.has(c));
+        if (can) missing.add(can); else untrainable.add(ch);
+        return { blank: true, ch, w: 40 * sc0 * sm, gap: gapU * sc0 };
+      }
+      key = ch;
     }
-    const vs = glyphs[key].variants;
-    // Nicht im festen Kreis rotieren: echte Handschrift wiederholt Varianten auch zufällig.
-    const pick = Math.min(vs.length - 1, Math.floor(rp * vs.length));
-    const v = comp ? composeAccent(vs[pick], ch) : vs[pick], b = vinfo(v, key, st.norm !== false);
+    let v;
+    if (sym) v = sym;
+    else {
+      const vs = glyphs[key].variants;
+      // Nicht im festen Kreis rotieren: echte Handschrift wiederholt Varianten auch zufällig.
+      const pick = Math.min(vs.length - 1, Math.floor(rp * vs.length));
+      v = comp ? composeAccent(vs[pick], ch) : vs[pick];
+    }
+    const b = vinfo(v, key, st.norm !== false && !sym);
     // Jeder Buchstabe bekommt eigene Abweichungen: Größe, Breite/Höhe, Schräge,
     // Drehung, Höhe auf der Zeile, Abstand, Strichstärke und leichte Wellen im Strich.
-    // Kleine Unterschiede pro Zeichen kommen zusätzlich zur Dokument-Grundhaltung dazu.
-    // So bleibt eine Seite zusammengehörig, ohne dass jedes "a" exakt gleich aussieht.
-    const s = sc0 * docStyle.size * ws.size * (1 + j() * (0.04 + mess * 0.25));
+    const s = sc0 * sm * docStyle.size * ws.size * (1 + j() * (0.04 + mess * 0.25));
     const asp = docStyle.width * ws.width * (1 + j() * (0.04 + mess * 0.18));
     const sx = s * asp, sy = (s / asp) * docStyle.height * (1 + j() * (0.03 + mess * 0.15));
-    const k = slantK + docStyle.shear + ws.shear + j() * (0.018 + mess * 0.32);
+    const k = slantK + docStyle.shear + ws.shear + paraMood.shear + NAT.slantTrend * prog + j() * (0.018 + mess * 0.32);
     const rot = docStyle.rotation + j() * (0.012 + mess * 0.13);
-    const dy = docStyle.baseline + ws.baseline + j() * (0.8 + mess * 7.0) * ps;
+    const dy = docStyle.baseline + ws.baseline + j() * (0.8 + mess * 7.0) * ps * Math.min(1, sm);
     const dxj = j() * (0.35 + mess * 2.5) * ps;
     const gapJ = docStyle.spacing * ws.spacing * (1 + j() * mess * 0.55);
-    const wScale = 1 + j() * (0.03 + mess * 0.27);
+    const wScale = (1 + j() * (0.03 + mess * 0.27)) * (1 + NAT.pressure);
     const wob = { a: docStyle.texture * (0.45 + mess * 4.2), p1: r() * 6.283, p2: r() * 6.283, f1: 0.025 + r() * 0.045, f2: 0.025 + r() * 0.045 };
     const dyL = j() * loose * pitch * 0.065 * docStyle.lineLift;             // locker auf der Linie
-    return { v, b, sx, sy, k, rot, dy: dy + dyL, dxj, wScale, wob, w: b.w * sx, gap: Math.max(0, gapU * sc0 * gapJ), off: 0 };
+    return { ch, v, b, sx, sy, k, rot, dy: dy + dyL + (mod && mod.dy || 0), dxj, wScale, wob, w: b.w * sx, gap: Math.max(0, gapU * sc0 * gapJ * Math.min(1, sm)), off: 0 };
   }
   // Abstand der Mitten zweier Buchstaben: Mischung aus Rahmen-Abstand und Ink-Abstand (Kerning)
   function centerDist(A, B) {
     const boxD = A.w / 2 + A.gap + B.w / 2;
-    if (A.blank || B.blank || st.norm === false) return boxD;
+    if (A.blank || B.blank || A.cmp || B.cmp || st.norm === false) return boxD;
     let need = -Infinity;
     for (let i = 0; i < NBANDS; i++) {
       if (A.b.R[i] === -Infinity || B.b.L[i] === Infinity) continue;
@@ -2031,68 +2163,315 @@ function computeLayout(profile, text, st) {
     if (cur.length) out.push(cur);
     return out;
   }
-  function place(items, px, rw, wdy) {
-    const page = Math.floor(rw / rowsPerPage);
-    const base = y0 + (rw % rowsPerPage) * pitch;
+
+  // Zusammengesetzte Zeichen: Bruch und Wurzel
+  function inkY(items) {
+    let mn = Infinity, mx = -Infinity;
+    for (const it of items) { if (it.blank || !it.v) continue; const p = inkLocal(it); for (let k = 1; k < p.length; k += 2) { if (p[k] < mn) mn = p[k]; if (p[k] > mx) mx = p[k]; } }
+    return isFinite(mn) ? [mn, mx] : null;
+  }
+  function makeFrac(num, den, deco) {
+    const nW = wordWidth(num), dW = wordWidth(den), pad = 0.12 * capPx;
+    const W = Math.max(nW, dW, 0.3 * capPx) + 2 * pad, bar = -0.36 * capPx;
+    const nY = inkY(num), dY = inkY(den);
+    const nDy = nY ? bar - 0.13 * capPx - nY[1] : bar - 0.18 * capPx;          // Zähler sitzt knapp über dem Strich
+    const dDy = dY ? bar + 0.14 * capPx - dY[0] : bar + 0.8 * capPx;           // Nenner hängt knapp darunter
+    const parts = [];
+    for (const it of num) parts.push({ it, cx: pad + (W - 2 * pad - nW) / 2 + it.off + it.w / 2, dy: nDy });
+    for (const it of den) parts.push({ it, cx: pad + (W - 2 * pad - dW) / 2 + it.off + it.w / 2, dy: dDy });
+    return { cmp: 'frac', parts, lines: [[[pad * 0.2, bar], [W - pad * 0.2, bar]]], w: W, gap: gapU * sc0, dy: 0, dxj: 0, off: 0, deco };
+  }
+  function makeSqrt(items, deco) {
+    const cW = wordWidth(items), rW = 0.34 * capPx, iy = inkY(items);
+    const top = Math.min(-1.08 * capPx, iy ? iy[0] - 0.16 * capPx : -1.08 * capPx);
+    const parts = items.map(it => ({ it, cx: rW + 0.08 * capPx + it.off + it.w / 2, dy: 0 }));
+    const W = rW + cW + 0.2 * capPx;
+    return { cmp: 'sqrt', parts, lines: [[[0, -0.32 * capPx], [0.1 * capPx, -0.39 * capPx], [0.19 * capPx, 0.06 * capPx], [0.3 * capPx, top], [0.36 * capPx, top], [W - 0.02 * capPx, top]]], w: W, gap: gapU * sc0, dy: 0, dxj: 0, off: 0, deco };
+  }
+
+  // Text einer Zeile -> Wörter (mit Hoch-/Tiefzahlen, Brüchen, Wurzeln, Unterstreichungen)
+  function lineWords(str, base) {
+    const words = []; let cur = null;
+    const baseScale = base && base.scale || 1;
+    const S_ = { deco: base && base.deco ? base.deco.slice() : [], sup: 0, sub: 0, frac: null, sq: null };
+    const open = t => S_.deco.push({ t, g: ++decoG });
+    const close = t => { for (let k = S_.deco.length - 1; k >= 0; k--) if (S_.deco[k].t === t) { S_.deco.splice(k, 1); break; } };
+    const ensure = i => { if (!cur) { cur = { items: [], i0: i }; words.push(cur); } };
+    const flushCmp = i => {
+      if (S_.frac) { const f = S_.frac; S_.frac = null; if (f.num.length || f.den.length) { ensure(i); cur.items.push(makeFrac(f.num, f.den, S_.deco.length ? S_.deco.slice() : null)); } }
+      if (S_.sq) { const q = S_.sq; S_.sq = null; if (q.items.length) { ensure(i); cur.items.push(makeSqrt(q.items, S_.deco.length ? S_.deco.slice() : null)); } }
+    };
+    for (const ch of Array.from(str)) {
+      const i = idx++;
+      switch (ch) {
+        case MK.UL: open('ul'); continue;
+        case MK.ULE: close('ul'); continue;
+        case MK.DU: open('dul'); continue;
+        case MK.DUE: close('dul'); continue;
+        case MK.ST: open('st'); continue;
+        case MK.STE: close('st'); continue;
+        case MK.SUP: S_.sup++; continue;
+        case MK.SUPE: S_.sup = Math.max(0, S_.sup - 1); continue;
+        case MK.SUB: S_.sub++; continue;
+        case MK.SUBE: S_.sub = Math.max(0, S_.sub - 1); continue;
+        case MK.FR: if (!S_.frac && !S_.sq) S_.frac = { num: [], den: [], d: false }; continue;
+        case MK.FRD: if (S_.frac) S_.frac.d = true; continue;
+        case MK.FRE: case MK.SQE: flushCmp(i); continue;
+        case MK.SQ: if (!S_.frac && !S_.sq) S_.sq = { items: [] }; continue;
+        case MK.HEAD: continue;
+      }
+      const scr = S_.sup || S_.sub;
+      if (S_.frac || S_.sq) {
+        if (/\s/.test(ch)) continue;
+        const sc = baseScale * (S_.frac ? 0.68 : 1) * (scr ? 0.7 : 1);
+        const it = makeItem(ch, i, i, { scale: sc, dy: S_.sup ? -0.4 * capPx * sc : S_.sub ? 0.15 * capPx * sc : 0 });
+        (S_.frac ? (S_.frac.d ? S_.frac.den : S_.frac.num) : S_.sq.items).push(it);
+        continue;
+      }
+      if (/\s/.test(ch)) { cur = null; continue; }
+      ensure(i);
+      const it = makeItem(ch, i, cur.i0, { scale: baseScale * (scr ? 0.64 : 1), dy: S_.sup ? -0.46 * capPx * baseScale : S_.sub ? 0.17 * capPx * baseScale : 0 });
+      if (S_.deco.length) it.deco = S_.deco.slice();
+      cur.items.push(it);
+    }
+    flushCmp(idx);
+    return words;
+  }
+
+  // Zeilen-Geometrie: Grundlinie, Schräglauf, Wellen, eigener Rand und Zeilenende
+  const geoCache = new Map();
+  function rowGeom(rw) {
+    if (geoCache.has(rw)) return geoCache.get(rw);
+    const page = Math.floor(rw / rowsPerPage), pr = rw % rowsPerPage;
+    const base = y0 + pr * pitch;
     const rr = rng(seedMix(st.seed, rw + 555555));
-    const slope = (rr() - 0.5) * 2 * mess * 0.010 * docStyle.lineDrift + (docStyle.shear * 0.035);
-    const rowDy = (rr() - 0.5) * 2 * mess * 1.9 * ps + docStyle.baseline * 0.35;
+    const slope = (rr() - 0.5) * 2 * mess0 * 0.010 * docStyle.lineDrift + (docStyle.shear * 0.035);
+    let rowDy = (rr() - 0.5) * 2 * mess0 * 1.9 * ps + docStyle.baseline * 0.35;
     // Der linke Rand, die Grundlinie und der Zeilenverlauf unterscheiden sich leicht.
-    const lineLead = docStyle.paragraphNudge + (rr() - 0.5) * 2 * (2.5 + mess * 6.0 + loose * 3.5);
-    const lineBase = (rr() - 0.5) * 2 * (0.8 + mess * 2.3);
+    const lineLead = docStyle.paragraphNudge + (rr() - 0.5) * 2 * (2.5 + mess0 * 6.0 + loose * 3.5);
+    const lineBase = (rr() - 0.5) * 2 * (0.8 + mess0 * 2.3);
     const wA = loose * pitch * 0.13 * docStyle.lineLift, wF = 0.006 + rr() * 0.006, wP = rr() * 6.283;
     const wA2 = loose * pitch * 0.055, wF2 = 0.02 + rr() * 0.02, wP2 = rr() * 6.283;
     const drift = (rr() - 0.5) * 2 * loose * 0.02 * docStyle.lineDrift, lift = -loose * pitch * (0.03 + rr() * 0.07);
+    // Natürliche Unterschiede pro Blatt
+    const nl = NAT.left + NAT.creep * pr + NAT.waveA * Math.sin(pr * NAT.waveF + NAT.waveP);
+    if (st.ruling === 'blank') rowDy += (rr() - 0.5) * 2 * NAT.pitchJ * pitch;
+    const early = NAT.early + rr() * NAT.earlyVar;
+    const lead = lineLead + nl;
+    const g = {
+      page, lead,
+      xMax: maxX + NAT.over - early - Math.max(0, lead),
+      y: lx => base + rowDy + lineBase + slope * lx + lift + drift * lx + wA * Math.sin(lx * wF + wP) + wA2 * Math.sin(lx * wF2 + wP2)
+    };
+    geoCache.set(rw, g);
+    return g;
+  }
+
+  // Gezeichnete Linien (Unterstreichungen, Tabellen, Bruchstriche, Durchgestrichenes) als „Buchstaben“ ohne Form-Wackeln
+  const LINE_B = { ctr: 0, sN: 1, a: 0, e: 0 }, NO_WOB = { a: 0, p1: 0, p2: 0, f1: 0, f2: 0 };
+  const lr = rng(seedMix(st.seed, 0x11e5));
+  function addLine(page, pts, wk) {
+    const n = pts.length;
+    if (n < 2) return;
+    const stroke = pts.map((q, k) => [q[0], q[1] + G.B, 0.4 + 0.2 * Math.sin(Math.PI * k / (n - 1))]);
+    placed.push({ page, line: true, v: { strokes: [stroke] }, b: LINE_B, cx: 0, y: 0, wob: NO_WOB, m: [1, 0, 0, 1], ws: sc0 * docStyle.size * (wk || 1) * (0.9 + 0.12 * lr()) * (1 + NAT.pressure) });
+  }
+  // Handgezogene Linie: leicht gebogen, kleine Wackler, minimal über das Ziel hinaus
+  function handPath(xa, xb, yFn, amp) {
+    const len = Math.max(1, xb - xa), n = Math.max(2, Math.ceil(len / 7));
+    const bow = (lr() - 0.5) * 2 * Math.min(3.5, len * 0.012) * (0.5 + nat), ph = lr() * 6.283, f = 0.015 + lr() * 0.03;
+    const tilt = (lr() - 0.5) * 2 * Math.min(3, len * 0.01) * (0.4 + mess0), a = (amp == null ? 0.35 + mess0 * 0.9 : amp);
+    const xs = xa - lr() * 2, xe = xb + lr() * 3;
+    const out = [];
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, xx = xs + (xe - xs) * t;
+      out.push([xx, yFn(xx) + bow * 4 * t * (1 - t) + a * Math.sin(xx * f + ph) + tilt * (t - 0.5)]);
+    }
+    return out;
+  }
+  function vPath(xx, ya, yb) {
+    const len = Math.max(1, yb - ya), n = Math.max(2, Math.ceil(len / 7)), out = [];
+    const bow = (lr() - 0.5) * 2 * Math.min(2.5, len * 0.01) * (0.5 + nat), lean = (lr() - 0.5) * 2 * Math.min(2.5, len * 0.012);
+    for (let k = 0; k <= n; k++) { const t = k / n; out.push([xx + bow * 4 * t * (1 - t) + lean * (t - 0.5) + (lr() - 0.5) * 0.4, ya - 1 + (yb - ya + 2.5) * t]); }
+    return out;
+  }
+
+  const decoMap = new Map();
+  function recDeco(d, rw, g, wdy, xa, xb) {
+    const key = d.t + ':' + d.g + ':' + rw;
+    let rec = decoMap.get(key);
+    if (!rec) { rec = { t: d.t, kind: d.kind, page: g.page, g, wdy, xa: Infinity, xb: -Infinity }; decoMap.set(key, rec); }
+    if (xa < rec.xa) rec.xa = xa; if (xb > rec.xb) rec.xb = xb;
+  }
+  function put(it, gx, g, wdy, extra) {
+    const gy = g.y(gx - x0) + it.dy + wdy + extra;
+    const c = Math.cos(it.rot), s = Math.sin(it.rot);
+    placed.push({
+      page: g.page, v: it.v, b: it.b, cx: gx, y: gy, wob: it.wob,
+      m: [c * it.sx, s * it.sx, -c * it.sx * it.k - s * it.sy, -s * it.sx * it.k + c * it.sy],
+      ws: Math.sqrt(it.sx * it.sy) * it.wScale
+    });
+  }
+  function place(items, px, rw, wdy, opts) {
+    const g = rowGeom(rw);
+    const lead = opts && opts.noLead ? 0 : g.lead;
     for (const it of items) {
-      if (!it.blank) {
-        const gx = px + it.off + it.w / 2 + it.dxj + lineLead;
-        const lx = gx - x0;
-        const gy = base + it.dy + wdy + rowDy + lineBase + slope * lx + lift + drift * lx + wA * Math.sin(lx * wF + wP) + wA2 * Math.sin(lx * wF2 + wP2);
-        const c = Math.cos(it.rot), s = Math.sin(it.rot);
-        placed.push({
-          page, v: it.v, b: it.b, cx: gx, y: gy, wob: it.wob,
-          m: [c * it.sx, s * it.sx, -c * it.sx * it.k - s * it.sy, -s * it.sx * it.k + c * it.sy],
-          ws: Math.sqrt(it.sx * it.sy) * it.wScale
-        });
-      }
+      if (it.blank) continue;
+      const left = px + it.off + lead;
+      if (it.cmp) {
+        for (const p of it.parts) if (!p.it.blank) put(p.it, left + p.cx + p.it.dxj, g, wdy, p.dy);
+        for (const ln of it.lines) addLine(g.page, ln.map(q => [left + q[0], g.y(left + q[0] - x0) + wdy + q[1]]), 0.9);
+      } else put(it, left + it.w / 2 + it.dxj, g, wdy, 0);
+      if (it.deco) for (const d of it.deco) recDeco(d, rw, g, wdy, left, left + it.w);
     }
     if (rw > maxRow) maxRow = rw;
+  }
+  function drawDecos() {
+    for (const rec of decoMap.values()) {
+      const yAt = xx => rec.g.y(xx - x0) + rec.wdy;
+      const xa = rec.xa - 0.04 * capPx, xb = rec.xb + 0.04 * capPx;
+      if (rec.t === 'ul') addLine(rec.page, handPath(xa, xb, xx => yAt(xx) + 0.22 * capPx));
+      else if (rec.t === 'dul') { addLine(rec.page, handPath(xa, xb, xx => yAt(xx) + 0.18 * capPx)); addLine(rec.page, handPath(xa, xb, xx => yAt(xx) + 0.38 * capPx)); }
+      else if (rec.t === 'st') addLine(rec.page, handPath(xa, xb, xx => yAt(xx) - 0.3 * capPx));
+      else if (rec.t === 'x') {
+        // Verschriebenes Wort durchstreichen: ein Strich, zwei Striche oder Gekritzel
+        const kd = rec.kind;
+        if (kd < 0.45) addLine(rec.page, handPath(xa, xb, xx => yAt(xx) - 0.3 * capPx + (xx - xa) * -0.03, 0.6));
+        else if (kd < 0.75) { addLine(rec.page, handPath(xa, xb, xx => yAt(xx) - 0.38 * capPx, 0.6)); addLine(rec.page, handPath(xa, xb, xx => yAt(xx) - 0.2 * capPx, 0.6)); }
+        else {
+          const pts = [], stp = 0.16 * capPx, n = Math.max(3, Math.ceil((xb - xa) / stp));
+          for (let k = 0; k <= n; k++) {
+            const xx = xa + (xb - xa) * k / n + (lr() - 0.5) * 1.5;
+            pts.push([xx, yAt(xx) + (k % 2 ? 0.08 : -0.62) * capPx + (lr() - 0.5) * 2.5]);
+          }
+          addLine(rec.page, pts, 1.1);
+        }
+      }
+    }
+  }
+
+  // Tabellen (| a | b |) mit handgezogenen Linien
+  function splitCells(l) {
+    let s = l.trim();
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|')) s = s.slice(0, -1);
+    return s.split('|').map(c => c.trim());
+  }
+  function layoutTable(blk) {
+    const rows = blk.map(splitCells).filter(cs => !cs.every(c => /^:?-{1,}:?$/.test(c) || !c));
+    if (!rows.length) return;
+    const nc = Math.max(...rows.map(r => r.length));
+    const spaceW = spaceU * sc0 * docStyle.spacing;
+    const build = sc => rows.map(r => Array.from({ length: nc }, (_, c) => {
+      const words = lineWords(r[c] || '', { scale: sc });
+      let w = 0;
+      for (const wd of words) { wd.w = wordWidth(wd.items); w += wd.w; }
+      w += Math.max(0, words.length - 1) * spaceW * sc;
+      return { words, w };
+    }));
+    let sc = 0.92, cells = build(sc), pad = 0.45 * capPx * sc;
+    const colWs = () => Array.from({ length: nc }, (_, c) => Math.max(0.75 * capPx * sc, ...cells.map(r => r[c].w)) + 2 * pad);
+    let colW = colWs(), total = colW.reduce((a, b) => a + b, 0);
+    if (total > availW) { sc = Math.max(0.45, sc * availW / total * 0.97); cells = build(sc); pad = 0.45 * capPx * sc; colW = colWs(); total = colW.reduce((a, b) => a + b, 0); }
+    if (row % rowsPerPage !== 0 && !lastBlank) row++;                         // Luft über der Tabelle
+    if (row > 0 && row % rowsPerPage !== 0 && (row % rowsPerPage) + rows.length > rowsPerPage && rows.length <= rowsPerPage) row = (Math.floor(row / rowsPerPage) + 1) * rowsPerPage;
+    const r0 = row, tx = x0 + Math.max(-4, Math.min(12, rowGeom(r0).lead));
+    const colX = [tx]; for (const w of colW) colX.push(colX[colX.length - 1] + w);
+    rows.forEach((r, ri) => {
+      const rw = r0 + ri;
+      for (let c = 0; c < nc; c++) {
+        const cl = cells[ri][c];
+        let cx = colX[c] + pad;
+        if (/^-?[\d.,]+\s*[%€]?$/.test((r[c] || '').trim())) cx = colX[c + 1] - pad - cl.w;      // Zahlen rechtsbündig
+        for (const wd of cl.words) { place(wd.items, cx, rw, 0, { noLead: true }); cx += wd.w + spaceW * sc; }
+      }
+      if (rw > maxRow) maxRow = rw;
+    });
+    // Linien: pro Seite ein zusammenhängender Block
+    let a = 0;
+    while (a < rows.length) {
+      const pg = Math.floor((r0 + a) / rowsPerPage);
+      let b = a;
+      while (b + 1 < rows.length && Math.floor((r0 + b + 1) / rowsPerPage) === pg) b++;
+      const gA = rowGeom(r0 + a), topY = xx => gA.y(xx - x0) - 0.74 * pitch;
+      addLine(pg, handPath(colX[0], colX[nc], topY, 0.3));
+      for (let k = a; k <= b; k++) { const gk = rowGeom(r0 + k); addLine(pg, handPath(colX[0], colX[nc], xx => gk.y(xx - x0) + 0.27 * pitch, 0.3)); }
+      const gB = rowGeom(r0 + b);
+      for (let c = 0; c <= nc; c++) addLine(pg, vPath(colX[c], topY(colX[c]), gB.y(colX[c] - x0) + 0.27 * pitch));
+      a = b + 1;
+    }
+    row = r0 + rows.length + 1;                                                // Luft unter der Tabelle
+    lastBlank = true;
   }
 
   // Unsichtbare Zeichen (aus KI-Texten) entfernen, „…“ als drei Punkte schreiben
   text = String(text).replace(/[\u200b-\u200d\u2060\ufeff\u00ad\ufe0f]/g, '').replace(/\u2026/g, '...');
-  text = cleanMarkdown(text.replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').replace(/æ/g, 'ae').replace(/Æ/g, 'Ae').replace(/[\u2028\u2029\u0085]/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' '));
+  text = text.replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').replace(/æ/g, 'ae').replace(/Æ/g, 'Ae').replace(/[\u2028\u2029\u0085]/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ');
+  const lines = swLines(text);
+  Ntot = Math.max(1, lines.reduce((n, l) => n + l.length + 1, 0));
   // Stichpunkte: Strich leicht eingerückt, Folgezeilen beginnen unter dem Text; nach einer Liste etwas Abstand vor dem nächsten Abschnitt
   const BUL = /^([ \t]*)([-–—]|\d{1,2}[.)])(?=\s)/;
   const unitSp = spaceU * sc0;
-  let prevBul = false;
-  for (const para of text.split('\n')) {
-    const bm = BUL.exec(para), blankLine = !para.trim();
+  const fixP = { rare: 0.008, some: 0.025, demo: 0.3 }[st.fixes] || 0;
+  let prevBul = false, lastBlank = true;
+  row = lines.some(l => l.trim()) ? NAT.startRow : 0;
+  for (let li = 0; li < lines.length; li++) {
+    let para = lines[li];
+    if (isTableRow(para)) {
+      const blk = [];
+      while (li < lines.length && isTableRow(lines[li])) blk.push(lines[li++]);
+      li--;
+      layoutTable(blk);
+      prevBul = false; x = x0; first = true;
+      continue;
+    }
+    const pr = rng(seedMix(st.seed, li + 0x9a7a));
+    paraMood = { size: 1 + (pr() - 0.5) * 0.05 * nat, shear: (pr() - 0.5) * 0.04 * nat };
+    if (para.indexOf(MK.FR) >= 0 && !lastBlank && row % rowsPerPage !== 0) row++;     // Brüche brauchen Platz nach oben
+    const heading = para.charAt(0) === MK.HEAD;
+    if (heading) para = para.slice(1);
+    const bm = heading ? null : BUL.exec(para), blankLine = !para.trim();
     if (!bm && !blankLine && prevBul) row++;
     prevBul = !!bm;
     const lvl = bm ? Math.min(3, Math.floor(bm[1].replace(/\t/g, '  ').length / 2)) : 0;
     let hang = bm ? x0 + unitSp * (0.45 + 0.9 * lvl) : x0;
-    x = (st.indent && !bm && !blankLine) ? x0 + unitSp * 1.8 : hang; first = true;
-    const words = [];
-    let cur = null;
-    for (const ch of Array.from(para)) {
-      const i = idx++;
-      if (/\s/.test(ch)) { cur = null; continue; }
-      if (!cur) { cur = { items: [], i0: i }; words.push(cur); }
-      cur.items.push(makeItem(ch, i, cur.i0));
+    x = (st.indent && !bm && !blankLine && !heading) ? x0 + unitSp * 1.8 : hang; first = true;
+    let words = lineWords(para, heading ? { scale: 1.1, deco: [{ t: 'ul', g: ++decoG }] } : null);
+    if (fixP && !heading) {
+      // Ab und zu verschreibt man sich: falsches Wort/Anfang durchstreichen und richtig weiterschreiben
+      const out = [];
+      for (const w of words) {
+        const fr = rng(seedMix(st.seed, w.i0 + 0xf1f1));
+        const chars = w.items.map(it => it.ch || '');
+        if (w.items.length >= 3 && w.items.every(it => !it.cmp && !it.deco && /^\p{L}$/u.test(it.ch || '')) && fr() < fixP) {
+          let wrong;
+          if (fr() < 0.6) wrong = chars.slice(0, 1 + Math.floor(fr() * Math.min(3, chars.length - 1)));
+          else {
+            wrong = chars.slice();
+            const p = Math.floor(fr() * (wrong.length - 1));
+            if (wrong[p] !== wrong[p + 1]) { const t = wrong[p]; wrong[p] = wrong[p + 1]; wrong[p + 1] = t; } else wrong.splice(p, 0, wrong[p]);
+          }
+          const dd = [{ t: 'x', g: ++decoG, kind: fr() }];
+          const items = wrong.map((c, n) => { const it = makeItem(c, 900000 + w.i0 * 7 + n, w.i0 + 500000, { pi: w.i0 + n }); it.deco = dd; return it; });
+          out.push({ items, i0: w.i0 + 500000 });
+        }
+        out.push(w);
+      }
+      words = out;
     }
+    const wdyScale = heading ? 0.5 : 1;
     words.forEach((w, wi) => {
       const rw = rng(seedMix(st.seed, w.i0 + 77777));
       const ws = wordStyle(w.i0);
-      const sp = spaceU * sc0 * docStyle.spacing * ws.spacing * (1 + (rw() - 0.5) * mess * 0.9);
-      const wdy = (rw() - 0.5) * 2 * mess * 3.6 * ps + (rw() - 0.5) * 2 * loose * pitch * 0.16;
+      const sp = spaceU * sc0 * docStyle.spacing * ws.spacing * (1 + (rw() - 0.5) * mess0 * 0.9);
+      const wdy = ((rw() - 0.5) * 2 * mess0 * 3.6 * ps + (rw() - 0.5) * 2 * loose * pitch * 0.16) * wdyScale;
       const width = wordWidth(w.items);
       const pieces = width > availW ? splitWord(w.items) : [w.items];
       pieces.forEach((pc, pi) => {
         // Bei fast allen normalen Wörtern steht die Breite schon fest – nicht ein zweites Mal berechnen.
         const pwid = pieces.length === 1 ? width : wordWidth(pc);
         if (!first) {
-          if (x + sp + pwid > maxX) { row++; x = hang; first = true; }
+          if (x + sp + pwid > rowGeom(row).xMax) { row++; x = hang; first = true; }
           else x += sp;
         }
         place(pc, x, row, wdy);
@@ -2102,7 +2481,9 @@ function computeLayout(profile, text, st) {
       if (bm && wi === 0) hang = x + unitSp * 0.85;
     });
     row++; x = x0; first = true;
+    lastBlank = blankLine;
   }
+  drawDecos();
 
   return {
     pw, ph, gnW: dims.gnW, gnH: dims.gnH, pitch, cell, x0, y0, rowsPerPage, placed, sc0,
@@ -2235,6 +2616,9 @@ const HELP = {
   letterSp: { t: 'Abstand zwischen Buchstaben', d: 'Wie eng die Buchstaben in einem Wort zusammenstehen.', a: { letterSp: 40 }, b: { letterSp: 200 }, la: 'eng · 40 %', lb: 'weit · 200 %' },
   strokeW: { t: 'Stiftdicke', d: 'Wie dick dein Stift schreibt – von dünnem Fineliner bis dickem Filzstift.', a: { strokeW: 50 }, b: { strokeW: 250 }, la: 'dünn · 50 %', lb: 'dick · 250 %' },
   slant: { t: 'Schräge Schrift', d: 'Kippt alle Buchstaben nach rechts – so wie wenn man schnell schreibt. Minus kippt nach links.', a: { slant: 0 }, b: { slant: 20 }, la: 'gerade · 0°', lb: 'schräg · 20°' },
+  natural: { t: 'Jedes Blatt anders', d: 'Echte Blätter sehen nie gleich aus: Mal fängt man eine Zeile tiefer an, der linke Rand wandert beim Schreiben langsam nach rechts, Zeilen enden mal früher, mal ragen sie in den Rand, und gegen Ende wird die Schrift etwas größer oder unordentlicher. Jedes neue Dokument (und „Neu mischen“) bekommt so seinen eigenen Charakter. 0 % = immer gleich.', a: { natural: 0 }, b: { natural: 100 }, la: 'gleich · 0 %', lb: 'natürlich · 100 %', full: true, seed: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke. Wir sehen uns morgen in der Schule.' },
+  fixes: { t: 'Verschreiber durchstreichen', d: 'Ab und zu verschreibt sich jeder: SunWrite fängt dann ein Wort falsch an, streicht es durch (ein Strich, zwei Striche oder gekritzelt) und schreibt es richtig weiter. „Selten“ heißt etwa einmal pro Seite.', a: { fixes: 'off' }, b: { fixes: 'demo' }, la: 'aus', lb: 'an', full: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke schön.' },
+  hands: { t: 'Fertige Handschriften', d: 'Neun fertige Handschriften – von Schönschrift bis grottenhässlich. Du musst nichts aufnehmen. Alle Einstellungen (Unordentlichkeit, Schräge, Größe, Farbe …) wirken auch hier. Zurück zu deiner eigenen: „Meine eigene Handschrift“ antippen.' },
   presets: { t: 'Schreibstil', d: 'Wähle, wie ordentlich deine Schrift aussehen soll. Die Vorlage stellt Unordentlichkeit, Linie, Schräge und Abstände für dich ein – danach kannst du unten alles noch anpassen.' },
   marginW: { t: 'Seitenrand', d: 'Wie viel Platz links und rechts auf der Seite frei bleibt.', a: { marginW: 'narrow' }, b: { marginW: 'wide' }, la: 'schmal', lb: 'breit', full: true, txt: 'Hallo liebe Welt, wie geht es dir heute? Mir geht es gut, danke.' },
   indent: { t: 'Absätze einrücken', d: 'Die erste Zeile jedes Absatzes beginnt etwas weiter rechts – wie in einem Aufsatz.', a: { indent: false }, b: { indent: true }, la: 'aus', lb: 'an', full: true, txt: 'Hallo liebe Welt\nwie geht es dir' },
@@ -2293,7 +2677,7 @@ function closeSheet() {
 
 // Beispiel-Bilder: deine eigene Handschrift (fehlende Zeichen aus der Vorlage)
 function sampleGlyphs(text) {
-  const prof = activeProfile(), g = Object.assign({}, prof ? prof.glyphs : {});
+  const prof = writeProfile(), g = Object.assign({}, prof ? prof.glyphs : {});
   for (const ch of Array.from(text)) {
     if (/\s/.test(ch) || (g[ch] && g[ch].variants && g[ch].variants.length)) continue;
     const hg = handGlyph(ch);
@@ -2802,6 +3186,179 @@ function openLang() {
   openSheet({ title: 'Sprache wählen', text: 'Wird automatisch nach deinem Gerät gewählt. Die Zeichen für deine Sprache findest du unter „Meine Handschrift“.', node, actions: [{ label: 'Schließen' }] });
 }
 
+/* ---- Fertige Handschriften (ohne Aufnehmen): Mittellinien aus freien Handschrift-Schriften (SIL OFL, siehe hands/LICENSE.md) ---- */
+const HANDS = [
+  { k: 'schoen', n: 'Schönschrift', warp: 0.8 },
+  { k: 'ordentlich', n: 'Ordentlich', warp: 0.8 },
+  { k: 'locker', n: 'Locker', warp: 1 },
+  { k: 'rund', n: 'Rund', warp: 1 },
+  { k: 'schmal', n: 'Schmal', warp: 1.1 },
+  { k: 'eilig', n: 'Eilig', warp: 1.3, boost: { mess: 5 } },
+  { k: 'krakelig', n: 'Krakelig', warp: 1.6, boost: { mess: 10, loose: 5 } },
+  { k: 'arzt', n: 'Arztschrift', warp: 1.9, boost: { mess: 15, loose: 10 } },
+  { k: 'grottig', n: 'Grottenhässlich', warp: 3.2, boost: { mess: 30, loose: 15 } }
+];
+const handProf = {}, handLoading = {};
+const handMeta = k => HANDS.find(h => h.k === k);
+// Jede fertige Handschrift bekommt mehrere leicht verbogene Varianten pro Zeichen – wie echte Hand-Wiederholungen
+function warpStrokes(strokes, seed, amt) {
+  const r = rng(seed), lim = Math.min(2, amt);
+  const ax = (1.4 + r() * 2) * amt, ay = (1.1 + r() * 1.6) * amt, fx = 0.02 + r() * 0.03, fy = 0.02 + r() * 0.03, p1 = r() * 6.283, p2 = r() * 6.283;
+  const sx = 1 + (r() - 0.5) * 0.08 * lim, sy = 1 + (r() - 0.5) * 0.06 * lim, sh = (r() - 0.5) * 0.06 * lim;
+  return strokes.map(st => st.map(p => {
+    const x = p[0] - 180, y = p[1] - G.B;
+    return [Math.round((180 + x * sx - y * sh + ax * Math.sin(y * fy + p1)) * 10) / 10, Math.round((G.B + y * sy + ay * Math.sin(x * fx + p2)) * 10) / 10, p[2]];
+  }));
+}
+function buildHandProfile(meta, data) {
+  const glyphs = {};
+  for (const ch of Object.keys(data.glyphs || {})) {
+    const base = data.glyphs[ch].map(fl => {
+      const n = fl.length / 2, pts = [];
+      for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0.5; pts.push([fl[2 * i], fl[2 * i + 1], Math.round((0.36 + 0.32 * Math.sin(Math.PI * t)) * 100) / 100]); }
+      return pts;
+    }).filter(s => s.length);
+    if (!base.length) continue;
+    const variants = [{ strokes: base }];
+    for (let vi = 1; vi < 4; vi++) variants.push({ strokes: warpStrokes(base, seedMix(ch.codePointAt(0) * 31 + meta.k.length, vi * 7919), meta.warp || 1) });
+    glyphs[ch] = { variants };
+  }
+  // Was die Schrift nicht hat, kommt aus der eingebauten Vorlage
+  for (const ch of ALL_CHARS) {
+    if (glyphs[ch]) continue;
+    const hg = handGlyph(ch);
+    if (!hg) continue;
+    const w = hg.w || 50;
+    glyphs[ch] = { variants: [{ strokes: hg.strokes.map(s => s.map(p => [Math.round((180 + (p[0] - w / 2) * HAND_K) * 10) / 10, Math.round((G.B - G.CAP + p[1] * HAND_K) * 10) / 10, 0.5])) }] };
+  }
+  return { id: 'hand:' + meta.k, name: meta.n, builtin: true, boost: meta.boost || null, glyphs, created: 0, updated: 1 };
+}
+function loadHand(k) {
+  if (handProf[k]) return Promise.resolve(handProf[k]);
+  if (handLoading[k]) return handLoading[k];
+  const meta = handMeta(k);
+  if (!meta) return Promise.reject(new Error('Unbekannte Handschrift'));
+  return (handLoading[k] = fetch('hands/' + k + '.json')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => (handProf[k] = buildHandProfile(meta, d)))
+    .catch(e => { handLoading[k] = null; throw e; }));
+}
+// Profil, mit dem gerade geschrieben wird: fertige Handschrift oder deine eigene
+let handWarned = false;
+function writeProfile() {
+  const k = S.settings.hand;
+  if (k && handMeta(k)) {
+    if (handProf[k]) return handProf[k];
+    loadHand(k).then(() => { schedulePreview(); fillProfileSelects(); }, () => { if (!handWarned) { handWarned = true; toast('Die fertige Handschrift konnte nicht geladen werden. Bist du online?'); } });
+  }
+  return activeProfile();
+}
+function setHand(k) {
+  S.settings.hand = k && handMeta(k) ? k : '';
+  markDirty(); haptic();
+  fillProfileSelects(); renderHands(true); schedulePreview();
+  if (k) loadHand(k).then(() => { schedulePreview(); renderHands(true); }, () => toast('Die fertige Handschrift konnte nicht geladen werden. Bist du online?'));
+}
+let handsSig = '', handsWanted = false;
+function renderHands(force) {
+  const box = $('#hands');
+  if (!box) return;
+  if (!box.children.length) {
+    const own = document.createElement('button');
+    own.type = 'button'; own.className = 'preset own'; own.dataset.h = '';
+    own.innerHTML = '<span></span>';
+    box.appendChild(own);
+    for (const h of HANDS) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'preset'; b.dataset.h = h.k;
+      b.innerHTML = '<canvas></canvas><span></span>';
+      $('span', b).textContent = h.n;
+      box.appendChild(b);
+    }
+    $$('button', box).forEach(b => b.onclick = () => setHand(b.dataset.h));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); handsWanted = true; renderHands(true); } }, { rootMargin: '300px 0px' });
+      io.observe(box);
+    } else handsWanted = true;
+  }
+  const ownB = $('.own', box), prof = activeProfile();
+  $('span', ownB).textContent = tr('Meine eigene Handschrift') + (prof ? ' · ' + prof.name : '');
+  $$('button', box).forEach(b => b.classList.toggle('on', (b.dataset.h || '') === (S.settings.hand || '')));
+  if (!handsWanted || $('#viewWrite').hidden) return;
+  const missing = HANDS.filter(h => !handProf[h.k]);
+  if (missing.length) {
+    Promise.all(missing.map(h => loadHand(h.k).catch(() => null))).then(() => { if (HANDS.some(h => handProf[h.k])) renderHands(true); });
+    if (missing.length === HANDS.length) return;
+  }
+  const cvs = $$('canvas', box);
+  if (!cvs[0] || !cvs[0].clientWidth) return;
+  const sig = [HANDS.filter(h => handProf[h.k]).length, S.settings.ink, S.settings.paper, S.settings.strokeW, LANG, cvs[0].clientWidth].join('|');
+  if (sig === handsSig) return;
+  handsSig = sig;
+  try {
+    const txt = tr('Hallo liebe Welt');
+    const items = HANDS.filter(h => handProf[h.k]).map(h => {
+      const b = $('button[data-h="' + h.k + '"]', box);
+      const st = Object.assign({}, S.settings, PRESETS.normal, { format: 'gn', ruling: 'lined', size: 100, margin: false, indent: false, marginW: 'normal', natural: 0, fixes: 'off', seed: 7 });
+      const L = computeLayout(handProf[h.k], txt, st);
+      return { cv: $('canvas', b), L, st, bx: sampleBox(L, st) };
+    }).filter(o => o.bx);
+    if (!items.length) return;
+    const U = { x0: Math.min(...items.map(o => o.bx.x0)), y0: Math.min(...items.map(o => o.bx.y0)), x1: Math.max(...items.map(o => o.bx.x1)), y1: Math.max(...items.map(o => o.bx.y1)) };
+    const W = U.x1 - U.x0, H = U.y1 - U.y0;
+    if (H < W / 2.4) { const e = (W / 2.4 - H) / 2; U.y0 -= e; U.y1 += e; }
+    const scale = cvs[0].clientWidth * Math.min(3, window.devicePixelRatio || 1) / W;
+    for (const o of items) drawSample(o.cv, o.L, o.st, U, scale);
+  } catch (e) { console.error(e); }
+}
+
+/* ---- KI-Blatt: Prompt für ChatGPT, Claude, Gemini & Co. ---- */
+const AI_PROMPT = `Wenn ich dir Aufgaben gebe oder „SunWrite“ schreibe, antworte normal und gib danach die Lösung zusätzlich als SunWrite-Code aus: genau EIN Codeblock (\`\`\`text), dessen erste Zeile SUNWRITE ist. Im Codeblock gelten diese Regeln:
+- Nur das, was auf das Blatt soll: kurz, sauber, ohne Emojis, ohne Fettdruck, ohne LaTeX-Umgebungen und ohne $-Zeichen.
+- Überschriften: # Aufgabe 1 (wird unterstrichen)
+- Tabellen: Zeilen mit | Spalte | Spalte | (Trennzeile |---| ist erlaubt)
+- Ergebnis doppelt unterstreichen: ==x = 4==
+- Unterstreichen: __Wort__ · Durchstreichen: ~~Wort~~
+- Hochzahlen: x^2 oder 10^{-3} · Tiefzahlen: a_1 oder x_{12}
+- Brüche: \\frac{3}{4} · Wurzeln: \\sqrt{16}
+- Erlaubte Zeichen: + - · × : = < > ≈ ≠ ≤ ≥ ° % € π → ( ) [ ] und Stichpunkte mit -
+- Rechenwege Zeile für Zeile untereinander, jede Umformung in eine eigene Zeile.`;
+const AI_EXAMPLE = 'SUNWRITE\n# Aufgabe 2\n| x | 1 | 2 | 3 |\n| y | 3 | 5 | 7 |\n2x + 1 = 7  | -1\n==x = 3==\n\\frac{3}{4} + \\frac{1}{4} = 1   a^2 + b^2 = c^2';
+function openAiSheet() {
+  const node = document.createElement('div');
+  const ol = document.createElement('ol'); ol.className = 'steps';
+  for (const x of [
+    'Tippe auf „Prompt kopieren“.',
+    'Bei der KI einfügen und speichern – ChatGPT: unter „Personalisierung“ (Individuelle Hinweise). Claude: Einstellungen → „Persönliche Präferenzen“. Gemini: als eigenes Gem. Oder einfach an den Anfang des Chats.',
+    'Bei Aufgaben bekommst du dann unten einen Block, der mit SUNWRITE beginnt. Beim Block auf „Kopieren“ tippen.',
+    'Hier auf „Einfügen“ tippen – fertig. Die Zeile SUNWRITE wird nicht mitgeschrieben.'
+  ]) { const li = document.createElement('li'); li.textContent = tr(x); ol.appendChild(li); }
+  node.appendChild(ol);
+  const ta = document.createElement('textarea');
+  ta.className = 'aiprompt'; ta.readOnly = true; ta.value = AI_PROMPT;
+  node.appendChild(ta);
+  const ex = document.createElement('p'); ex.className = 'muted'; ex.style.cssText = 'font-size:14px;margin:12px 2px 0';
+  ex.textContent = tr('So sieht ein KI-Blatt aus (zum Testen auf „Beispiel einfügen“ tippen):');
+  node.appendChild(ex);
+  const pre = document.createElement('div'); pre.className = 'aiex'; pre.textContent = AI_EXAMPLE; node.appendChild(pre);
+  const copy = async () => {
+    let ok = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(AI_PROMPT); ok = true; } } catch (e) { }
+    if (!ok) { try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e) { } }
+    toast(ok ? 'Prompt kopiert – jetzt bei der KI einfügen.' : 'Markiere den Text im Feld und kopiere ihn.');
+  };
+  openSheet({
+    title: 'KI-Blatt: Lösungen mit Tabellen & Formeln',
+    text: 'Die KI gibt dir am Ende einen kurzen Code. Den kopierst du und fügst ihn hier ins Textfeld ein – SunWrite schreibt daraus Tabellen, Brüche, Wurzeln, Hochzahlen und unterstrichene Ergebnisse in Handschrift.',
+    node,
+    actions: [
+      { label: 'Prompt kopieren', primary: true, keep: true, fn: copy },
+      { label: 'Beispiel einfügen', fn: () => { const t = $('#text'); S.settings.seed = randomSeed(); t.value = AI_EXAMPLE; t.dispatchEvent(new Event('input', { bubbles: true })); } },
+      { label: 'Schließen' }
+    ]
+  });
+}
+
 /* ---- Schreibstil-Vorlagen ---- */
 const PRESETS = {
   neat: { mess: 8, loose: 12, slant: 3, letterSp: 100, wordSp: 'normal', norm: true },
@@ -2822,7 +3379,7 @@ function renderPresets() {
   $('#pCustom').hidden = !!cur;
   const prof = activeProfile(), cvs = $$('.preset canvas', box);
   if (!cvs[0] || !cvs[0].clientWidth) return;
-  const sig = [S.activeId, prof && glyphCount(prof), prof && prof.updated, S.settings.ink, S.settings.paper, S.settings.strokeW, LANG, cvs[0].clientWidth].join('|');
+  const sig = [S.activeId, S.settings.hand, !!handProf[S.settings.hand], prof && glyphCount(prof), prof && prof.updated, S.settings.ink, S.settings.paper, S.settings.strokeW, LANG, cvs[0].clientWidth].join('|');
   if (sig === presetSig) return;
   presetSig = sig;
   try {
@@ -2981,7 +3538,7 @@ function schedulePreview() {
 }
 function renderPreview() {
   if ($('#viewWrite').hidden) return;
-  const prof = activeProfile();
+  const prof = writeProfile();
   if (!prof) return;
   const st = S.settings;
   const text = normText(S.text);
@@ -3063,6 +3620,7 @@ function renderPreview() {
   }
   pvPump();
   renderPresets();
+  renderHands();
 }
 
 /* ============================================================
@@ -3081,7 +3639,7 @@ function safeName(s) {
 }
 function exportPrecheck() {
   if (busy) return null;
-  const prof = activeProfile();
+  const prof = writeProfile();
   const text = normText(S.text);
   if (!text.trim()) { toast('Gib zuerst einen Text ein.'); return null; }
   if (glyphCount(prof) === 0) { toast('Dein Profil ist noch leer. Nimm zuerst Zeichen auf.'); return null; }
@@ -3120,7 +3678,7 @@ async function exportPNG() {
       blobs.push(blob);
       fx.progress((i + 1) / L.pageCount, L.pageCount > 1 ? 'Bild ' + (i + 1) + ' von ' + L.pageCount : '');
     }
-    const nm = i => 'sunwrite-' + safeName(activeProfile().name) + '-seite-' + (i + 1) + '.png';
+    const nm = i => 'sunwrite-' + safeName(writeProfile().name) + '-seite-' + (i + 1) + '.png';
     let first = await fx.deliver(() => download(blobs[0], nm(0)), blobs.map((b, i) => new File([b], nm(i), { type: 'image/png' })));
     if (!first) return;
     for (let i = 0; i < blobs.length; i++) {
@@ -3248,7 +3806,7 @@ async function exportPDF() {
   const fx = exportFx('PDF');
   try {
     const blob = await buildPDF(L, S.settings, (i, n) => fx.progress(i / n, 'Seite ' + i + ' von ' + n));
-    const pdfName = 'sunwrite-' + safeName(activeProfile().name) + '.pdf';
+    const pdfName = 'sunwrite-' + safeName(writeProfile().name) + '.pdf';
     const url = await fx.deliver(() => download(blob, pdfName), [new File([blob], pdfName, { type: 'application/pdf' })]);
     if (!url) return;
     toast('PDF erstellt (' + L.pageCount + (L.pageCount === 1 ? ' Seite' : ' Seiten') + ').', { href: url, text: 'Falls nichts passiert: hier öffnen' });
@@ -3269,7 +3827,7 @@ async function exportGoodNotes() {
   try {
     const first = normText(S.text).trim().split('\n')[0].slice(0, 40);
     const blob = await buildGoodNotes(L, S.settings, first || 'SunWrite', (i, n) => fx.progress(i / n, 'Seite ' + i + ' von ' + n));
-    const gnName = 'sunwrite-' + safeName(activeProfile().name) + '.goodnotes';
+    const gnName = 'sunwrite-' + safeName(writeProfile().name) + '.goodnotes';
     const url = await fx.deliver(() => download(blob, gnName), [new File([blob], gnName, { type: 'application/octet-stream' })]);
     if (!url) return;
     toast('GoodNotes-Datei erstellt. Tippe sie in „Dateien“ an und wähle „In GoodNotes öffnen“.', { href: url, text: 'Falls nichts passiert: hier öffnen' });
@@ -3613,8 +4171,19 @@ function fillProfileSelects() {
       const o = document.createElement('option');
       o.value = p.id;
       o.textContent = p.name + '  (' + glyphCount(p) + '/' + ALL_CHARS.length + ')';
-      if (p.id === S.activeId) o.selected = true;
+      if (p.id === S.activeId && (id === 'profSelT' || !S.settings.hand)) o.selected = true;
       sel.appendChild(o);
+    }
+    if (id === 'profSelW') {
+      const og = document.createElement('optgroup');
+      og.label = tr('Fertige Handschriften');
+      for (const h of HANDS) {
+        const o = document.createElement('option');
+        o.value = 'hand:' + h.k; o.textContent = tr(h.n);
+        if (S.settings.hand === h.k) o.selected = true;
+        og.appendChild(o);
+      }
+      sel.appendChild(og);
     }
   }
 }
@@ -3971,7 +4540,7 @@ function applyCvSize() {
   if (!$('#viewTrain').hidden && resizeTrainCanvas()) redrawTrain();
 }
 
-const RANGES = { loose: v => v === 0 ? 'genau' : v + ' %', slant: v => v + '°', cvScale: v => v + ' %', size: v => v + ' %', lineH: v => v + ' %', letterSp: v => v + ' %', strokeW: v => v + ' %', mess: v => v + ' %' };
+const RANGES = { loose: v => v === 0 ? 'genau' : v + ' %', slant: v => v + '°', cvScale: v => v + ' %', size: v => v + ' %', lineH: v => v + ' %', letterSp: v => v + ' %', strokeW: v => v + ' %', mess: v => v + ' %', natural: v => v === 0 ? 'aus' : v + ' %' };
 
 const THEMES = {
   sonne: { acc: '#ffc21a', bg: '#211a05', n: 'Sonne' },
@@ -4071,7 +4640,7 @@ function syncUI() {
   $('#text').value = S.text;
   $('#count').textContent = S.text.length + ' / ' + MAX_TEXT;
   for (const k of Object.keys(RANGES)) { $('#s_' + k).value = st[k]; $('#v_' + k).textContent = RANGES[k](st[k]); rangeFill($('#s_' + k)); }
-  for (const k of ['wordSp', 'ruling', 'format', 'marginW']) $('#s_' + k).value = st[k];
+  for (const k of ['wordSp', 'ruling', 'format', 'marginW', 'fixes']) $('#s_' + k).value = st[k];
   $('#s_indent').checked = !!st.indent;
   for (const k of ['ink', 'paper']) {
     $('#s_' + k).value = st[k];
@@ -4136,7 +4705,7 @@ function bindUI() {
   $('#s_indent').addEventListener('change', e => { S.settings.indent = e.target.checked; markDirty(); schedulePreview(); });
   $('#langBtn').onclick = () => { haptic(); openLang(); };
   $$('.preset').forEach(b => b.onclick = () => applyPreset(b.dataset.p));
-  for (const k of ['wordSp', 'ruling', 'format', 'marginW']) {
+  for (const k of ['wordSp', 'ruling', 'format', 'marginW', 'fixes']) {
     $('#s_' + k).addEventListener('change', e => { S.settings[k] = e.target.value; markDirty(); schedulePreview(); });
   }
   for (const k of ['ink', 'paper']) {
@@ -4170,7 +4739,14 @@ function bindUI() {
   }
   $('#reroll').onclick = () => { S.settings.seed = randomSeed(); markDirty(); schedulePreview(); };
 
-  for (const id of ['profSelW', 'profSelT']) $('#' + id).addEventListener('change', e => switchProfile(e.target.value));
+  $('#profSelT').addEventListener('change', e => switchProfile(e.target.value));
+  $('#profSelW').addEventListener('change', e => {
+    const v = e.target.value;
+    if (v.indexOf('hand:') === 0) { setHand(v.slice(5)); return; }
+    if (S.settings.hand) { S.settings.hand = ''; renderHands(true); }
+    switchProfile(v);
+  });
+  $('#aiBtn').onclick = () => { haptic(); openAiSheet(); };
   $('#pNew').onclick = profNew;
   $('#pRename').onclick = profRename;
   $('#pDelete').onclick = profDelete;
@@ -4300,6 +4876,8 @@ async function boot() {
     }
     if (!['blank', 'lined', 'dots', 'grid'].includes(S.settings.ruling)) S.settings.ruling = 'lined';
     if (!PAGES[S.settings.format]) S.settings.format = 'gn';
+    if (!['off', 'rare', 'some'].includes(S.settings.fixes)) S.settings.fixes = 'off';
+    if (S.settings.hand && !handMeta(S.settings.hand)) S.settings.hand = '';
     // Version 4: Standardformat ist jetzt die GoodNotes-/iPad-Seite (passend zu den Papiervorlagen)
     // Version 7: neues Aussehen „Heft“ als Standard (einmalig)
     if (!S.settings.themeMig) { S.settings.themeMig = 1; }
